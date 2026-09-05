@@ -11,7 +11,7 @@ safety.
 
 The two core components are a Hidden Markov Model that detects market regimes,
 and a convex optimiser (CVXPY) that picks the best weights for whatever regime
-we're currently in. The hard part — and where most implementations fail — is
+we're currently in. The hard part - and where most implementations fail - is
 making sure the system never peeks at future data when making past decisions.
 
 ---
@@ -30,7 +30,7 @@ making sure the system never peeks at future data when making past decisions.
 
 **Test period:** 2017-04-05 → 2024-05-31
 
-The test window covers two brutal events — the COVID crash (2020) and the
+The test window covers two brutal events - the COVID crash (2020) and the
 Fed rate hike cycle (2022), where bonds and equities fell simultaneously and
 eliminated the usual diversification benefit. The clearest win is on
 volatility: 11% vs 13.5% for 60/40 with similar returns. The regime system
@@ -40,22 +40,22 @@ is reducing risk during stress periods even when it can't fully escape them.
 
 ## How It Works
 
-**Features** — six trailing-window signals fed into the HMM: realised
+**Features** - six trailing-window signals fed into the HMM: realised
 volatility (vol_21d), momentum at two horizons (mom_21d, mom_63d), VIX
 level, gold-vs-equity return spread, and bond-vs-equity return spread. The
-cross-asset spreads were critical — without them the HMM couldn't separate
+cross-asset spreads were critical - without them the HMM couldn't separate
 Bull from Bear.
 
-**Regime detection** — Gaussian HMM with 3 hidden states. States are labelled
+**Regime detection** - Gaussian HMM with 3 hidden states. States are labelled
 Bull/Bear/Crisis by mean volatility rank after each fit. Five random seeds per
 fit, best log-likelihood kept, to avoid state collapse from bad initialisation.
 
-**Walk-forward validation** — HMM refitted every 21 days on an expanding
+**Walk-forward validation** - HMM refitted every 21 days on an expanding
 window. The scaler is also fit on training data only. Regime label on day t
 never uses data from day t+1 onward. Weights shifted forward one day before
-computing returns — decision today, execution tomorrow.
+computing returns - decision today, execution tomorrow.
 
-**Optimisation** — per-regime CVXPY problem:
+**Optimisation** - per-regime CVXPY problem:
 - Bull: maximise risk-adjusted return
 - Bear: minimise variance, equity ≤ 40%
 - Crisis: minimise variance, equity ≤ 10%, gold ≥ 30%
@@ -72,7 +72,7 @@ Transaction costs (7.5 bps one-way) penalised inside the objective.
 | Crisis | 336 | 18.7% |
 | Bull | 252 | 14.0% |
 
-Transition matrix diagonals all above 0.96 — regimes are sticky, as expected.
+Transition matrix diagonals all above 0.96 - regimes are sticky, as expected.
 
 ---
 
@@ -80,10 +80,10 @@ Transition matrix diagonals all above 0.96 — regimes are sticky, as expected.
 
 | Ticker | Description |
 |---|---|
-| INDY | iShares MSCI India ETF — NSE large-cap proxy |
-| GLD | SPDR Gold ETF — safe haven |
-| TLT | iShares 20yr Treasury ETF — risk-off bonds |
-| ^VIX | CBOE VIX — feature input only, not traded |
+| INDY | iShares MSCI India ETF - NSE large-cap proxy |
+| GLD | SPDR Gold ETF - safe haven |
+| TLT | iShares 20yr Treasury ETF - risk-off bonds |
+| ^VIX | CBOE VIX - feature input only, not traded |
 
 ---
 
